@@ -1,0 +1,10 @@
+donation_id,donor,food_type,quantity_kg,location,expiry_hours,status
+1,Fresh Mart,Vegetables,50.0,Chennai,8.0,Pending
+2,Green Restaurant,Rice,30.0,Kanchipuram,5.0,Pending
+3,Food Palace,Bread,20.0,Chennai,12.0,Accepted
+4,Daily Foods,Fruits,40.0,Vellore,6.0,Pending
+5,City Hotel,Rice,60.0,Chennai,10.0,Pending
+6,Super Store,Vegetables,35.0,Kanchipuram,7.0,Pending
+7,Annapurna Hotel,Meals,25.0,Vellore,4.0,Pending
+8,Fresh Basket,Fruits,45.0,Chennai,9.0,Pending
+9,demo restaurant,Vegetables,10.0,Chennai,1.0,Accepted
