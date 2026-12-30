@@ -1,5 +1,6 @@
 
 const API_URL = "https://foodbridge-83ai.onrender.com";
+const API = API_URL;
 let statusChart = null;
 let foodChart = null;
 
