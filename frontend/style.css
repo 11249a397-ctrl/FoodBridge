@@ -5,11 +5,12 @@
     --green: #16845b;
     --dark-green: #105b40;
     --light-green: #e7f5ed;
-    --cream: #f8faf6;
+    --cream: #f5f8f5;
     --white: #ffffff;
     --text: #24352d;
     --muted: #829087;
     --border: #e6ece7;
+    --shadow: 0 8px 25px rgba(30, 70, 45, 0.06);
 }
 
 * {
@@ -26,15 +27,18 @@ body {
     font-family: 'DM Sans', sans-serif;
     background: var(--cream);
     color: var(--text);
+    line-height: 1.5;
 }
 
 /* SIDEBAR */
 
 .sidebar {
     position: fixed;
-    width: 245px;
+    top: 0;
+    left: 0;
+    width: 250px;
     height: 100vh;
-    background: var(--dark-green);
+    background: linear-gradient(160deg, #105b40, #073c2c);
     color: white;
     padding: 32px 22px;
     display: flex;
@@ -66,12 +70,13 @@ body {
     padding: 13px 15px;
     border-radius: 10px;
     font-size: 14px;
-    transition: 0.2s;
+    transition: 0.25s ease;
 }
 
 .sidebar nav a:hover {
     background: #287b59;
     color: white;
+    padding-left: 20px;
 }
 
 .sidebar-bottom {
@@ -83,11 +88,12 @@ body {
     font-size: 12px;
 }
 
-/* MAIN CONTENT */
+/* MAIN */
 
 .main-content {
-    margin-left: 245px;
+    margin-left: 250px;
     padding: 42px;
+    width: calc(100% - 250px);
     max-width: 1600px;
 }
 
@@ -108,7 +114,7 @@ header {
 }
 
 header h1 {
-    font-size: 32px;
+    font-size: 34px;
     letter-spacing: -1px;
 }
 
@@ -125,6 +131,7 @@ header p:not(.eyebrow) {
     border-radius: 30px;
     font-size: 12px;
     font-weight: 700;
+    box-shadow: var(--shadow);
 }
 
 .live-dot {
@@ -134,6 +141,7 @@ header p:not(.eyebrow) {
     background: #22b879;
     border-radius: 50%;
     margin-right: 7px;
+    box-shadow: 0 0 0 4px #e1f6e9;
 }
 
 /* SECTIONS */
@@ -144,7 +152,7 @@ section {
 }
 
 section h2 {
-    font-size: 21px;
+    font-size: 22px;
     margin-bottom: 19px;
     letter-spacing: -0.5px;
 }
@@ -161,7 +169,7 @@ section h2 {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
     margin-bottom: 25px;
 }
@@ -170,8 +178,15 @@ section h2 {
     background: var(--white);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 23px;
-    box-shadow: 0 4px 15px rgba(30, 70, 45, 0.03);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: 0.25s ease;
+    border-top: 3px solid var(--green);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(30, 70, 45, 0.1);
 }
 
 .stat-card span {
@@ -182,7 +197,7 @@ section h2 {
 
 .stat-card h2 {
     color: var(--green);
-    font-size: 30px;
+    font-size: 31px;
     margin: 12px 0 5px;
 }
 
@@ -195,7 +210,7 @@ section h2 {
 
 .chart-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
 
@@ -204,7 +219,8 @@ section h2 {
     border: 1px solid var(--border);
     border-radius: 17px;
     padding: 25px;
-    box-shadow: 0 4px 15px rgba(30, 70, 45, 0.03);
+    box-shadow: var(--shadow);
+    min-width: 0;
 }
 
 .panel h3 {
@@ -214,13 +230,14 @@ section h2 {
 
 .chart-grid canvas {
     max-height: 250px;
+    max-width: 100%;
 }
 
-/* DONATION FORM */
+/* FORM */
 
 .form-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
 }
 
@@ -235,20 +252,24 @@ label {
 input,
 select {
     width: 100%;
-    padding: 13px;
+    padding: 14px;
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 10px;
     outline: none;
     background: #fbfdfb;
     font-family: inherit;
     font-size: 13px;
     color: var(--text);
+    transition: 0.2s;
 }
 
 input:focus,
 select:focus {
     border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.1);
 }
+
+/* BUTTONS */
 
 button {
     border: none;
@@ -259,12 +280,17 @@ button {
     font-family: inherit;
     font-weight: 700;
     cursor: pointer;
-    transition: 0.2s;
+    transition: 0.2s ease;
 }
 
 button:hover {
     background: var(--dark-green);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
 }
 
 .form-grid button {
@@ -296,6 +322,7 @@ th {
     text-transform: uppercase;
     letter-spacing: 0.7px;
     padding: 15px 12px;
+    background: #f8faf8;
 }
 
 td {
@@ -304,9 +331,13 @@ td {
     font-size: 13px;
 }
 
+tbody tr:hover {
+    background: #f7fbf8;
+}
+
 .status-badge {
     display: inline-block;
-    padding: 6px 10px;
+    padding: 6px 11px;
     border-radius: 20px;
     font-size: 11px;
     font-weight: 700;
@@ -323,7 +354,7 @@ td {
 }
 
 .accept-btn {
-    padding: 8px 12px;
+    padding: 8px 13px;
     font-size: 11px;
 }
 
@@ -334,7 +365,7 @@ td {
     transform: none;
 }
 
-/* NGO RESULTS */
+/* NGO RECOMMENDATIONS */
 
 #recommendDonation {
     margin: 15px 0;
@@ -347,27 +378,37 @@ td {
 
 .ngo-card {
     border: 1px solid var(--border);
-    padding: 17px;
-    border-radius: 12px;
-    margin-top: 14px;
+    padding: 20px;
+    border-radius: 13px;
+    margin-top: 15px;
     background: #fbfdfb;
+    transition: 0.2s ease;
+}
+
+.ngo-card:hover {
+    border-color: #a8d5ba;
+    box-shadow: var(--shadow);
 }
 
 .ngo-card h4 {
     color: var(--dark-green);
-    margin-bottom: 7px;
+    font-size: 16px;
+    margin-bottom: 8px;
 }
 
 .ngo-card p {
     font-size: 12px;
     color: var(--muted);
-    margin-top: 5px;
+    margin-top: 7px;
 }
 
-.score {
+.ngo-card .score {
     color: var(--green);
+    font-size: 15px;
     font-weight: 800;
 }
+
+/* FOOTER */
 
 footer {
     text-align: center;
@@ -379,9 +420,13 @@ footer {
 
 /* RESPONSIVE DESIGN */
 
-@media (max-width: 1050px) {
+@media (max-width: 1100px) {
     .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main-content {
+        padding: 30px;
     }
 }
 
@@ -397,6 +442,12 @@ footer {
         flex-direction: row;
         flex-wrap: wrap;
         gap: 5px;
+        margin-top: 15px;
+    }
+
+    .sidebar nav a {
+        padding: 9px;
+        font-size: 12px;
     }
 
     .tagline,
@@ -406,6 +457,7 @@ footer {
 
     .main-content {
         margin-left: 0;
+        width: 100%;
         padding: 22px;
     }
 
@@ -438,5 +490,15 @@ footer {
     .form-grid button,
     .message {
         grid-column: auto;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+}
+
+@media (max-width: 400px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
     }
 }

@@ -4,6 +4,9 @@ const API = "http://127.0.0.1:8000";
 let statusChart = null;
 let foodChart = null;
 
+
+// LOAD DASHBOARD DATA
+
 async function loadDashboard() {
     try {
         const [analyticsResponse, donationsResponse] =
@@ -13,7 +16,7 @@ async function loadDashboard() {
             ]);
 
         if (!analyticsResponse.ok || !donationsResponse.ok) {
-            throw new Error("Could not load dashboard data");
+            throw new Error("Unable to load dashboard data.");
         }
 
         const analytics = await analyticsResponse.json();
@@ -36,12 +39,15 @@ async function loadDashboard() {
         updateRecommendationOptions(donations);
 
     } catch (error) {
-        console.error(error);
+        console.error("Dashboard error:", error);
+
         document.getElementById("formMessage").textContent =
-            "Cannot connect to server. Please check FastAPI.";
+            "Cannot connect to backend. Check whether FastAPI is running.";
     }
 }
 
+
+// DISPLAY DONATIONS
 
 function displayDonations(donations) {
     const table = document.getElementById("donationTable");
@@ -52,10 +58,11 @@ function displayDonations(donations) {
         const row = document.createElement("tr");
 
         const values = [
+            donation.donation_id,
             donation.donor,
             donation.food_type,
             `${donation.quantity_kg} kg`,
-            `${donation.urgency_score}/100`
+            `${donation.urgency_score ?? "N/A"}/100`
         ];
 
         values.forEach(value => {
@@ -63,6 +70,8 @@ function displayDonations(donations) {
             cell.textContent = value;
             row.appendChild(cell);
         });
+
+        // STATUS
 
         const statusCell = document.createElement("td");
         const badge = document.createElement("span");
@@ -72,21 +81,25 @@ function displayDonations(donations) {
             (donation.status === "Accepted" ? "accepted" : "pending");
 
         badge.textContent = donation.status;
+
         statusCell.appendChild(badge);
         row.appendChild(statusCell);
+
+        // ACCEPT BUTTON
 
         const actionCell = document.createElement("td");
         const button = document.createElement("button");
 
         button.className = "accept-btn";
-        button.textContent =
-            donation.status === "Accepted" ? "Accepted" : "Accept";
 
-        button.disabled = donation.status === "Accepted";
+        if (donation.status === "Accepted") {
+            button.textContent = "Accepted";
+            button.disabled = true;
+        } else {
+            button.textContent = "Accept";
 
-        if (donation.status !== "Accepted") {
             button.addEventListener("click", () => {
-                acceptDonation(donation.donation_id);
+                acceptDonation(donation.donation_id, button);
             });
         }
 
@@ -98,7 +111,12 @@ function displayDonations(donations) {
 }
 
 
-async function acceptDonation(id) {
+// ACCEPT DONATION
+
+async function acceptDonation(id, button) {
+    button.disabled = true;
+    button.textContent = "Processing...";
+
     try {
         const response = await fetch(`${API}/accept/${id}`, {
             method: "POST"
@@ -107,14 +125,18 @@ async function acceptDonation(id) {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.detail || "Acceptance failed");
+            throw new Error(result.detail || "Acceptance failed.");
         }
 
         alert("Donation accepted successfully!");
+
         await loadDashboard();
 
     } catch (error) {
         alert(error.message);
+
+        button.disabled = false;
+        button.textContent = "Accept";
     }
 }
 
@@ -126,15 +148,17 @@ document.getElementById("donationForm")
 
     event.preventDefault();
 
+    const message = document.getElementById("formMessage");
+
     const donation = {
         donor: document.getElementById("donor").value.trim(),
         food_type: document.getElementById("foodType").value,
         quantity_kg: Number(document.getElementById("quantity").value),
-        location: document.getElementById("location").value,
+        location: document.getElementById("location").value.trim(),
         expiry_hours: Number(document.getElementById("expiry").value)
     };
 
-    const message = document.getElementById("formMessage");
+    message.textContent = "Submitting donation...";
 
     try {
         const response = await fetch(`${API}/donate`, {
@@ -148,11 +172,11 @@ document.getElementById("donationForm")
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.detail || "Donation failed");
+            throw new Error(result.detail || "Donation failed.");
         }
 
         message.textContent =
-            "Donation submitted successfully! ID: " + result.donation_id;
+            `Donation submitted successfully! ID: ${result.donation_id}`;
 
         this.reset();
 
@@ -164,7 +188,7 @@ document.getElementById("donationForm")
 });
 
 
-// NGO RECOMMENDATIONS
+// NGO RECOMMENDATION DROPDOWN
 
 function updateRecommendationOptions(donations) {
     const select = document.getElementById("recommendDonation");
@@ -175,25 +199,33 @@ function updateRecommendationOptions(donations) {
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = "Choose a donation";
+
     select.appendChild(placeholder);
 
     donations
-        .filter(d => d.status === "Pending")
+        .filter(donation => donation.status === "Pending")
         .forEach(donation => {
+
             const option = document.createElement("option");
 
             option.value = donation.donation_id;
+
             option.textContent =
-                `#${donation.donation_id} - ${donation.donor} (${donation.food_type})`;
+                `#${donation.donation_id} - ${donation.donor} ` +
+                `(${donation.food_type}, ${donation.quantity_kg} kg)`;
 
             select.appendChild(option);
         });
 
-    if ([...select.options].some(o => o.value === currentValue)) {
+    if ([...select.options].some(
+        option => option.value === currentValue
+    )) {
         select.value = currentValue;
     }
 }
 
+
+// FIND MATCHING NGOS
 
 document.getElementById("recommendButton")
     .addEventListener("click", async function() {
@@ -213,25 +245,29 @@ document.getElementById("recommendButton")
     try {
         const response = await fetch(`${API}/recommend/${id}`);
 
-        if (!response.ok) {
-            throw new Error("Could not get recommendations");
-        }
-
         const ngos = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                ngos.detail || "Could not get recommendations."
+            );
+        }
 
         results.replaceChildren();
 
         if (ngos.length === 0) {
-            results.textContent = "No suitable NGOs found.";
+            results.textContent =
+                "No suitable NGOs found for this donation.";
             return;
         }
 
         const heading = document.createElement("h3");
         heading.textContent = "Recommended NGOs";
-        heading.style.marginTop = "25px";
+
         results.appendChild(heading);
 
         ngos.forEach(ngo => {
+
             const card = document.createElement("div");
             card.className = "ngo-card";
 
@@ -242,14 +278,28 @@ document.getElementById("recommendButton")
             location.textContent = "Location: " + ngo.location;
 
             const capacity = document.createElement("p");
-            capacity.textContent = "Capacity: " + ngo.capacity_kg + " kg";
+            capacity.textContent =
+                "Available capacity: " + ngo.capacity_kg + " kg";
 
             const score = document.createElement("p");
             score.className = "score";
-            score.textContent = "Match score: " +
+            score.textContent =
+                "Match score: " +
                 Number(ngo.match_score).toFixed(1) + "%";
 
-            card.append(name, location, capacity, score);
+            const reason = document.createElement("p");
+            reason.textContent =
+                "Why recommended: " +
+                (ngo.match_reason || "Compatible food and capacity");
+
+            card.append(
+                name,
+                location,
+                capacity,
+                score,
+                reason
+            );
+
             results.appendChild(card);
         });
 
@@ -262,40 +312,53 @@ document.getElementById("recommendButton")
 // DASHBOARD CHARTS
 
 function updateCharts(donations) {
+
     const pending = donations.filter(
-        d => d.status === "Pending"
+        donation => donation.status === "Pending"
     ).length;
 
     const accepted = donations.filter(
-        d => d.status === "Accepted"
+        donation => donation.status === "Accepted"
     ).length;
 
     const foodTypes = {};
 
     donations.forEach(donation => {
+
         foodTypes[donation.food_type] =
             (foodTypes[donation.food_type] || 0) +
             Number(donation.quantity_kg);
+
     });
 
-    if (statusChart) statusChart.destroy();
-    if (foodChart) foodChart.destroy();
+    if (statusChart) {
+        statusChart.destroy();
+    }
+
+    if (foodChart) {
+        foodChart.destroy();
+    }
+
+    // DONATION STATUS CHART
 
     statusChart = new Chart(
         document.getElementById("statusChart"),
         {
             type: "doughnut",
+
             data: {
                 labels: ["Pending", "Accepted"],
+
                 datasets: [{
                     data: [pending, accepted],
                     backgroundColor: ["#f4bd55", "#16845b"],
                     borderWidth: 0
                 }]
             },
+
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
+
                 plugins: {
                     legend: {
                         position: "bottom"
@@ -305,12 +368,17 @@ function updateCharts(donations) {
         }
     );
 
+
+    // FOOD DISTRIBUTION CHART
+
     foodChart = new Chart(
         document.getElementById("foodChart"),
         {
             type: "bar",
+
             data: {
                 labels: Object.keys(foodTypes),
+
                 datasets: [{
                     label: "Food quantity (kg)",
                     data: Object.values(foodTypes),
@@ -318,14 +386,16 @@ function updateCharts(donations) {
                     borderRadius: 6
                 }]
             },
+
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
+
                 plugins: {
                     legend: {
                         display: false
                     }
                 },
+
                 scales: {
                     y: {
                         beginAtZero: true
@@ -337,8 +407,11 @@ function updateCharts(donations) {
 }
 
 
-// INITIAL LOAD + AUTOMATIC REFRESH
+// INITIAL LOAD
 
 loadDashboard();
+
+
+// AUTOMATIC REFRESH EVERY 5 SECONDS
 
 setInterval(loadDashboard, 5000);
