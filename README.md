@@ -1,5 +1,3 @@
-
-
 \# FoodBridge – AI-Powered Food Waste Redistribution Platform
 
 
@@ -8,11 +6,15 @@
 
 
 
-FoodBridge is a food redistribution platform designed to reduce food wastage by connecting food donors with suitable NGOs.
+FoodBridge is an AI-powered food redistribution platform designed to reduce food wastage by connecting food donors with suitable NGOs.
 
 
 
-Restaurants, hotels and grocery stores can submit surplus food donations. The platform processes donation data, calculates food urgency, recommends suitable NGOs and tracks donation acceptance through an interactive dashboard.
+Restaurants, hotels and grocery stores can submit surplus food donations. The platform processes donation data, calculates food urgency scores, recommends suitable NGOs and tracks donation acceptance through an interactive dashboard.
+
+
+
+The application is deployed online and uses a PostgreSQL database for persistent data storage.
 
 
 
@@ -42,7 +44,9 @@ FoodBridge aims to improve food redistribution through data processing, intellig
 
 \- Recommend NGOs based on food type, location and capacity.
 
-\- Display real-time dashboard updates.
+\- Maintain donation records using a relational database.
+
+\- Display updated information through an interactive dashboard.
 
 
 
@@ -56,21 +60,29 @@ FoodBridge aims to improve food redistribution through data processing, intellig
 
 | Python | Backend programming |
 
-| Pandas | Data processing |
+| Pandas | Data cleaning and processing |
 
 | NumPy | Numerical calculations |
 
 | FastAPI | REST API development |
 
+| PostgreSQL | Database management |
+
+| Supabase | Cloud database hosting |
+
 | HTML | Website structure |
 
-| CSS | Website design |
+| CSS | Website styling |
 
 | JavaScript | Frontend functionality |
 
-| Chart.js | Interactive charts |
+| Chart.js | Interactive visualizations |
 
-| CSV | Data storage |
+| Render | Backend deployment |
+
+| Netlify | Frontend deployment |
+
+| Git \& GitHub | Version control |
 
 
 
@@ -78,19 +90,21 @@ FoodBridge aims to improve food redistribution through data processing, intellig
 
 
 
-1\. Food Donation: Submit food details through a website form.
+1\. \*\*Food Donation:\*\* Submit surplus food details through a website form.
 
-2\. Data Processing: Clean donation records and remove duplicates.
+2\. \*\*Data Processing:\*\* Clean donation records and remove duplicate or invalid entries.
 
-3\. Urgency Calculation: Calculate urgency scores based on expiry time.
+3\. \*\*Urgency Calculation:\*\* Calculate urgency scores based on food expiry time using NumPy.
 
-4\. NGO Matching: Recommend NGOs based on food preference, location and capacity.
+4\. \*\*NGO Matching:\*\* Recommend suitable NGOs based on food type, location and available capacity.
 
-5\. Donation Acceptance: Allow donations to be marked as accepted.
+5\. \*\*Donation Acceptance:\*\* Allow donations to be marked as accepted.
 
-6\. Analytics Dashboard: Display donation statistics and food distribution.
+6\. \*\*Analytics Dashboard:\*\* Display donation statistics and food distribution information.
 
-7\. Automatic Updates: Refresh dashboard data every five seconds.
+7\. \*\*Automatic Updates:\*\* Refresh dashboard information every five seconds.
+
+8\. \*\*Persistent Storage:\*\* Store donation records in Supabase PostgreSQL.
 
 
 
@@ -102,17 +116,17 @@ The project follows these stages:
 
 
 
-1\. Data Ingestion – Collect donation information.
+1\. \*\*Data Ingestion:\*\* Collect donation information through the frontend.
 
-2\. Data Cleaning – Remove duplicate and invalid records.
+2\. \*\*Data Cleaning:\*\* Remove duplicate and invalid records using Pandas.
 
-3\. Data Transformation – Calculate urgency scores.
+3\. \*\*Data Transformation:\*\* Calculate food urgency scores using NumPy.
 
-4\. Data Matching – Identify suitable NGOs.
+4\. \*\*Data Matching:\*\* Identify suitable NGOs using rule-based matching.
 
-5\. Data Storage – Save donation records in CSV files.
+5\. \*\*Data Storage:\*\* Store and retrieve donation records from Supabase PostgreSQL.
 
-6\. Data Visualization – Display processed information through charts.
+6\. \*\*Data Visualization:\*\* Display processed information through dashboard statistics and charts.
 
 
 
@@ -120,7 +134,7 @@ The project follows these stages:
 
 
 
-The recommendation system considers:
+The recommendation system considers three major factors:
 
 
 
@@ -132,141 +146,5 @@ The recommendation system considers:
 
 
 
-A matching score is calculated to rank suitable NGOs.
-
-
-
-Note: The current prototype uses rule-based intelligent matching, not a trained machine learning model.
-
-
-
-\## 8. Project Architecture
-
-
-
-Donor / NGO
-
-&#x20;   |
-
-&#x20;   v
-
-HTML + CSS + JavaScript
-
-&#x20;   |
-
-&#x20;   v
-
-FastAPI REST API
-
-&#x20;   |
-
-&#x20;   v
-
-Python Data Processing
-
-&#x20;   |
-
-&#x20;   +---- Pandas Data Cleaning
-
-&#x20;   |
-
-&#x20;   +---- NumPy Urgency Calculation
-
-&#x20;   |
-
-&#x20;   +---- NGO Matching
-
-&#x20;   |
-
-&#x20;   v
-
-CSV Data Storage
-
-&#x20;   |
-
-&#x20;   v
-
-Analytics Dashboard
-
-&#x20;   |
-
-&#x20;   v
-
-Chart.js Visualizations
-
-
-
-\## 9. How to Run
-
-
-
-\### Step 1: Activate virtual environment
-
-
-
-venv\\Scripts\\activate
-
-
-
-\### Step 2: Start backend
-
-
-
-py -m uvicorn backend.main:app --reload
-
-
-
-\### Step 3: Start frontend
-
-
-
-py -m http.server 5500 --directory frontend
-
-
-
-\### Step 4: Open website
-
-
-
-http://127.0.0.1:5500
-
-
-
-\### API Documentation
-
-
-
-http://127.0.0.1:8000/docs
-
-
-
-\## 10. Future Enhancements
-
-
-
-\- Integrate a machine learning-based NGO recommendation model.
-
-\- Use a relational database instead of CSV storage.
-
-\- Add NGO registration and authentication.
-
-\- Integrate Google Maps for location-based matching.
-
-\- Add email and SMS notifications.
-
-\- Deploy the platform online.
-
-
-
-\## 11. Conclusion
-
-
-
-FoodBridge demonstrates how data engineering, backend APIs and interactive visualizations can work together to address a real-world food waste problem.
-
-
-
-The platform provides an end-to-end prototype for collecting, processing, matching and monitoring food donations.
-
-
+Suitable NGOs are filtered based on food compatibility and available capacity.
 

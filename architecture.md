@@ -1,68 +1,29 @@
+# FoodBridge – System Architecture
 
+## 1. Architecture Overview
 
-\# FoodBridge – System Architecture
+FoodBridge follows a three-tier architecture consisting of a frontend, backend and database.
 
-
+## 2. System Architecture Diagram
 
 ```mermaid
-
 flowchart TD
+    A[Food Donor / NGO] --> B[Frontend - HTML, CSS, JavaScript]
+    B --> C[FastAPI REST API]
 
-&#x20;   A\[Food Donor] --> B\[Frontend Website]
+    C --> D[Data Processing Pipeline]
 
-&#x20;   B --> C\[FastAPI Backend]
+    D --> E[Pandas - Data Cleaning]
+    D --> F[NumPy - Urgency Calculation]
+    D --> G[NGO Recommendation Engine]
 
+    E --> H[Supabase PostgreSQL]
+    F --> H
+    G --> H
 
+    H --> I[Analytics API]
+    I --> J[Dashboard]
+    J --> K[Chart.js Visualizations]
 
-&#x20;   C --> D\[Data Ingestion]
-
-&#x20;   D --> E\[Pandas Data Cleaning]
-
-&#x20;   E --> F\[NumPy Urgency Calculation]
-
-
-
-&#x20;   F --> G\[NGO Matching Engine]
-
-&#x20;   G --> H\[NGO Recommendations]
-
-
-
-&#x20;   H --> I\[CSV Data Storage]
-
-&#x20;   I --> J\[Analytics API]
-
-
-
-&#x20;   J --> K\[Interactive Dashboard]
-
-&#x20;   K --> L\[Chart.js Visualizations]
-
-
-
-&#x20;   M\[NGO Acceptance] --> C
-
-```
-
-
-
-\## Architecture Explanation
-
-
-
-1\. \*\*Frontend:\*\* Collects donation information.
-
-2\. \*\*FastAPI:\*\* Receives requests and manages application operations.
-
-3\. \*\*Pandas:\*\* Cleans and processes donation data.
-
-4\. \*\*NumPy:\*\* Calculates food urgency scores.
-
-5\. \*\*NGO Matching:\*\* Identifies suitable NGOs.
-
-6\. \*\*CSV:\*\* Stores donation and NGO records.
-
-7\. \*\*Dashboard:\*\* Displays updated statistics and charts.
-
-
-
+    L[Netlify] -. Hosts .-> B
+    M[Render] -. Hosts .-> C
