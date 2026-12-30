@@ -2,8 +2,8 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-import pandas as pd
 
+from backend.database import get_connection
 from backend.services.pipeline import process_donations, get_analytics
 from backend.services.matching import recommend_ngos
 
@@ -15,8 +15,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-DONATIONS_FILE = "data/donations.csv"
 
 
 class Donation(BaseModel):
@@ -50,28 +48,34 @@ def recommendations(donation_id: int):
 
 @app.post("/donate")
 def add_donation(donation: Donation):
+
     if donation.quantity_kg <= 0 or donation.expiry_hours <= 0:
         raise HTTPException(
             status_code=400,
             detail="Quantity and expiry must be positive."
         )
 
-    df = pd.read_csv(DONATIONS_FILE)
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO donations
+                (donor, food_type, quantity_kg, location,
+                 expiry_hours, status)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                RETURNING donation_id
+                """,
+                (
+                    donation.donor,
+                    donation.food_type,
+                    donation.quantity_kg,
+                    donation.location,
+                    donation.expiry_hours,
+                    "Pending"
+                )
+            )
 
-    new_id = int(df["donation_id"].max()) + 1 if not df.empty else 1
-
-    new_record = {
-        "donation_id": new_id,
-        "donor": donation.donor,
-        "food_type": donation.food_type,
-        "quantity_kg": donation.quantity_kg,
-        "location": donation.location,
-        "expiry_hours": donation.expiry_hours,
-        "status": "Pending"
-    }
-
-    df = pd.concat([df, pd.DataFrame([new_record])], ignore_index=True)
-    df.to_csv(DONATIONS_FILE, index=False)
+            new_id = cursor.fetchone()["donation_id"]
 
     return {
         "message": "Donation added successfully!",
@@ -81,15 +85,44 @@ def add_donation(donation: Donation):
 
 @app.post("/accept/{donation_id}")
 def accept_donation(donation_id: int):
-    df = pd.read_csv(DONATIONS_FILE)
 
-    if not (df["donation_id"] == donation_id).any():
-        raise HTTPException(status_code=404, detail="Donation not found.")
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
 
-    if df.loc[df["donation_id"] == donation_id, "status"].iloc[0] == "Accepted":
-        raise HTTPException(status_code=400, detail="Donation already accepted.")
+            cursor.execute(
+                """
+                UPDATE donations
+                SET status = 'Accepted'
+                WHERE donation_id = %s
+                AND status <> 'Accepted'
+                RETURNING donation_id
+                """,
+                (donation_id,)
+            )
 
-    df.loc[df["donation_id"] == donation_id, "status"] = "Accepted"
-    df.to_csv(DONATIONS_FILE, index=False)
+            result = cursor.fetchone()
+
+            if result is None:
+                cursor.execute(
+                    """
+                    SELECT status
+                    FROM donations
+                    WHERE donation_id = %s
+                    """,
+                    (donation_id,)
+                )
+
+                existing = cursor.fetchone()
+
+                if existing is None:
+                    raise HTTPException(
+                        status_code=404,
+                        detail="Donation not found."
+                    )
+
+                raise HTTPException(
+                    status_code=400,
+                    detail="Donation already accepted."
+                )
 
     return {"message": "Donation accepted successfully!"}

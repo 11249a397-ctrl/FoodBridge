@@ -1,12 +1,7 @@
 
 import pandas as pd
-from pathlib import Path
 
-# Locate the project folder
-BASE_DIR = Path(__file__).resolve().parents[2]
-
-DONATIONS_FILE = BASE_DIR / "data" / "donations.csv"
-NGOS_FILE = BASE_DIR / "data" / "ngos.csv"
+from backend.database import fetch_data
 
 
 def normalize_food(food_type):
@@ -34,24 +29,24 @@ def normalize_location(location):
 
 def recommend_ngos(donation_id):
 
-    donations = pd.read_csv(DONATIONS_FILE)
-    ngos = pd.read_csv(NGOS_FILE)
+    donations = fetch_data(
+        "SELECT * FROM donations WHERE donation_id = %s",
+        (donation_id,)
+    )
 
-    donation = donations[
-        donations["donation_id"] == donation_id
-    ]
+    ngos = fetch_data(
+        "SELECT * FROM ngos"
+    )
 
-    if donation.empty:
+    if donations.empty or ngos.empty:
         return []
 
-    donation = donation.iloc[0]
+    donation = donations.iloc[0]
 
-    # Normalize donation details
     food_type = normalize_food(donation["food_type"])
     donor_location = normalize_location(donation["location"])
     quantity = float(donation["quantity_kg"])
 
-    # Normalize NGO details
     ngos["normalized_food"] = ngos["food_preference"].apply(
         normalize_food
     )
@@ -60,7 +55,6 @@ def recommend_ngos(donation_id):
         normalize_location
     )
 
-    # Filter NGOs by food compatibility and capacity
     suitable_ngos = ngos[
         (ngos["normalized_food"] == food_type) &
         (ngos["capacity_kg"] >= quantity)
@@ -69,7 +63,6 @@ def recommend_ngos(donation_id):
     if suitable_ngos.empty:
         return []
 
-    # Calculate recommendation scores (maximum 100)
     location_score = (
         (suitable_ngos["normalized_location"] == donor_location)
         .astype(int) * 70
@@ -83,7 +76,6 @@ def recommend_ngos(donation_id):
         location_score + capacity_score + 15
     ).clip(upper=100).round(2)
 
-    # Explain recommendations
     suitable_ngos["match_reason"] = suitable_ngos.apply(
         lambda row:
         "Same city, compatible food and sufficient capacity"
@@ -93,13 +85,11 @@ def recommend_ngos(donation_id):
         axis=1
     )
 
-    # Sort recommendations by score
     suitable_ngos = suitable_ngos.sort_values(
         by="match_score",
         ascending=False
     )
 
-    # Remove internal columns
     suitable_ngos = suitable_ngos.drop(
         columns=["normalized_food", "normalized_location"]
     )
